@@ -1,15 +1,31 @@
+<div align="center">
+
+<img src="docs/icon.png" width="96" alt="Better Alarm icon" />
+
 # Better Alarm
 
-An Android alarm clock that actually gets you out of bed.
+**An Android alarm clock that actually gets you out of bed: solve a quick sum to dismiss it, it always rings at full volume, and it keeps working after the phone restarts.**
+
+Free · Android 5.0 and newer · Phones & tablets · English & Hrvatski · No internet permission
+
+[![Latest release](https://img.shields.io/github/v/release/nikolastjepanovic/better-android-alarm?label=download)](https://github.com/nikolastjepanovic/better-android-alarm/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/nikolastjepanovic/better-android-alarm/total)](https://github.com/nikolastjepanovic/better-android-alarm/releases)
+![Platform](https://img.shields.io/badge/platform-Android%205.0%2B-3DDC84)
+
+**[Download](#download)** · [Features](#features) · [Permissions](#permissions-and-why) · [Building from source](#building-from-source) · [Known limitations](#known-limitations)
+
+<img src="docs/screenshots/alarms.png" width="24%" alt="Alarm list" />
+<img src="docs/screenshots/edit.png" width="24%" alt="Editing an alarm" />
+<img src="docs/screenshots/ringing.png" width="24%" alt="Ringing alarm with quiz" />
+<img src="docs/screenshots/bulk.png" width="24%" alt="Editing many alarms at once" />
+
+</div>
+
+---
+
+## Why?
 
 Every alarm I tried had the same problems: it was too quiet when the phone was turned down, it was way too easy to swipe away half asleep, and two alarms close together would ring on top of each other. So I made my own.
-
-<p align="center">
-  <img src="docs/screenshots/alarms.png" width="24%" />
-  <img src="docs/screenshots/edit.png" width="24%" />
-  <img src="docs/screenshots/ringing.png" width="24%" />
-  <img src="docs/screenshots/bulk.png" width="24%" />
-</p>
 
 ## Features
 
@@ -23,21 +39,39 @@ Every alarm I tried had the same problems: it was too quiet when the phone was t
 - **English and Croatian.** Follows the phone's language. On Android 13+ you can also pick the app's language in system settings.
 - **No internet permission.** The app can't send anything anywhere. No ads, no tracking, no accounts.
 
-## Requirements
+## Download
 
-- Android 5.0 (Lollipop) or newer
-- Works on phones and tablets, portrait and landscape
+Get the latest version from **[Releases](https://github.com/nikolastjepanovic/better-android-alarm/releases/latest)**.
 
-Tested on emulators running Android 5.0, 6.0, 8.0, 9, 11, 13, 15 and 16.
+| You want | Download |
+|---|---|
+| **The app** (one APK for every phone and tablet) | `BetterAlarm-<version>.apk` |
 
-## Install
+**Requirements:** Android 5.0 (Lollipop) or newer. Phones and tablets, portrait and landscape. Tested on emulators running Android 5.0, 6.0, 8.0, 9, 11, 13, 15 and 16.
 
-1. Download `BetterAlarm-x.y.z.apk` from the [latest release](../../releases/latest).
-2. Open it on your phone. If asked, allow installing apps from this source.
+> [!NOTE]
+> The app isn't on Google Play, so Android will ask you to allow installing apps from your browser or file manager the first time. Google Play Protect may also show *"Unsafe app blocked"* or *"App scanned"* for apps it hasn't seen before. Tap **More details → Install anyway**. You can [verify the file](#verify-your-download) first.
+
+### Install
+
+1. Download the APK on your phone (or copy it over from your PC).
+2. Open it and tap **Install**. If asked, allow installing apps from this source.
 3. Open the app and go to **Settings**. Turn on everything marked in red.
 4. Tap **Test in 10 seconds** and lock your phone to see what it looks like.
 
-### Permissions, and why
+**Updating:** install the new APK over the old one. Your alarms and reminders stay. **To remove it:** uninstall it like any other app. Nothing is left behind.
+
+### Verify your download
+
+Every release lists the **SHA-256** hash of the APK and a link to its **VirusTotal** scan in the release notes.
+
+```powershell
+Get-FileHash .\BetterAlarm-1.0.0.apk -Algorithm SHA256
+```
+
+On Linux or macOS: `sha256sum BetterAlarm-1.0.0.apk`
+
+## Permissions, and why
 
 | Permission | Why |
 |---|---|
