@@ -33,6 +33,12 @@ import java.util.Random;
  * Raspored se prilagođava: uspravno, položeno, mali ekrani i tableti.
  */
 public class RingActivity extends Activity {
+
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(L.wrap(base)); // jezik odabran u aplikaciji
+    }
+
     static volatile boolean visible;
 
     private String key;

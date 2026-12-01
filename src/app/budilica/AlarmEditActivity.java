@@ -14,6 +14,11 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 public class AlarmEditActivity extends Activity {
+
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(L.wrap(base)); // jezik odabran u aplikaciji
+    }
     private Store.Alarm a;
     private boolean isNew;
     private TextView untilTv, exampleTv;

@@ -81,6 +81,12 @@
     <string name="perm_autostart">Autostart (%1$s)</string>
     <string name="perm_autostart_d">Da alarmi rade nakon paljenja mobitela</string>
     <string name="perm_enable">Uključi</string>
+    <string name="language">Jezik</string>
+    <string name="open_app_info">Otvori podatke o aplikaciji</string>
+    <string name="close">Zatvori</string>
+    <string name="restricted_title">Android je blokirao ovu postavku</string>
+    <string name="restricted_msg">Ako je Android javio da je pristup odbijen ili da je postavka ograničena, to je zato što aplikacija nije instalirana s Google Playa. Da je dopustiš:\n\n1. Dodirni Otvori podatke o aplikaciji.\n2. Dodirni ⋮ u gornjem desnom kutu i odaberi Dopusti ograničene postavke.\n3. Vrati se ovdje i ponovno dodirni %1$s.</string>
+    <string name="restricted_optional">Ovo dopuštenje nije obavezno. Alarmi rade i bez njega.</string>
     <string name="check">Provjera</string>
     <string name="test_alarm">Probni alarm</string>
     <string name="test_alarm_d">Zazvonit će za 10 sekundi s kvizom. Zaključaj mobitel da vidiš kako izgleda ujutro.</string>

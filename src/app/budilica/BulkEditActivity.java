@@ -23,6 +23,11 @@ import java.util.Set;
  * i primijeniš ga na sve ili odabrane alarme. Ostale postavke alarma ostaju iste.
  */
 public class BulkEditActivity extends Activity {
+
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(L.wrap(base)); // jezik odabran u aplikaciji
+    }
     private static final int[] RULES = {
             R.string.rule_sound, R.string.rule_label, R.string.rule_quiz, R.string.rule_difficulty,
             R.string.rule_tasks, R.string.rule_vibration, R.string.rule_repeat, R.string.rule_enabled,

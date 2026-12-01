@@ -17,6 +17,11 @@ import java.util.Calendar;
 import java.util.Locale;
 
 public class ReminderEditActivity extends Activity {
+
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(L.wrap(base)); // jezik odabran u aplikaciji
+    }
     private Store.Reminder r;
     private boolean isNew;
     private final Calendar cal = Calendar.getInstance();

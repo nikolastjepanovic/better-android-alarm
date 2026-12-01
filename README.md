@@ -36,7 +36,7 @@ Every alarm I tried had the same problems: it was too quiet when the phone was t
 - **Edit many alarms at once.** Pick one rule (sound, label, quiz on/off, difficulty, number of problems, vibration, repeat days, on/off or shift time) and apply it to all alarms or only the ones you select. Nothing else changes.
 - **Reminders.** One-off, daily, weekly or monthly. They come in as normal notifications or, if you want, ring loudly like an alarm.
 - **Six built-in sounds** made for waking up: loud and clear, not a siren. You can also use any alarm sound on your phone.
-- **English and Croatian.** Follows the phone's language. On Android 13+ you can also pick the app's language in system settings.
+- **English and Croatian.** English by default. Switch to Hrvatski under **Settings → Language** in the app.
 - **No internet permission.** The app can't send anything anywhere. No ads, no tracking, no accounts.
 
 ## Download
@@ -83,6 +83,16 @@ On Linux or macOS: `sha256sum BetterAlarm-1.0.0.apk`
 | Run at startup | Re-schedules alarms after a reboot |
 
 On Xiaomi, Huawei, Oppo, Vivo and similar phones, also enable **Autostart** for the app. There's a shortcut in Settings.
+
+### "Restricted setting" when allowing a permission
+
+On Android 13 and newer, apps installed from an APK (not from Google Play) are blocked from some special permissions at first. If Android says access was denied or the setting is restricted:
+
+1. Open **Settings → Apps → Better Alarm** (the app shows a button for this).
+2. Tap **⋮** in the top right corner and choose **Allow restricted settings**. Confirm with your PIN or fingerprint.
+3. Go back to Better Alarm and tap **Enable** again.
+
+The **⋮** option only shows up after you've tried to turn the permission on once. *Display over other apps* is optional: alarms ring and show the quiz without it.
 
 ## Building from source
 

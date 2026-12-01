@@ -245,6 +245,15 @@ final class Store {
         p(c).edit().putInt("savedVol", v).commit();
     }
 
+    /** Jezik aplikacije; engleski dok ga korisnik ne promijeni. */
+    static synchronized String getLang(Context c) {
+        return p(c).getString("lang", "en");
+    }
+
+    static synchronized void setLang(Context c, String lang) {
+        p(c).edit().putString("lang", lang).commit();
+    }
+
     static synchronized boolean getFlag(Context c, String name) {
         return p(c).getBoolean(name, false);
     }

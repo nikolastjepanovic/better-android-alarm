@@ -28,11 +28,18 @@ import java.util.List;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
+
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(L.wrap(base)); // jezik odabran u aplikaciji
+    }
     private static final int[] TITLES = {R.string.tab_alarms, R.string.tab_reminders, R.string.tab_settings};
     private static final int[] ICONS = {R.drawable.ic_alarm, R.drawable.ic_reminder, R.drawable.ic_settings};
 
     private int tab;
     private long resumedAt;
+    /** Posebno dopuštenje koje je korisnik upravo otišao uključiti (0 = nijedno, 1 = prikaz preko aplikacija, 2 = cijeli zaslon). */
+    private int pendingPerm;
     private LinearLayout content;
     private ScrollView scroll;
     private TextView titleTv, greetTv;
@@ -194,6 +201,24 @@ public class MainActivity extends Activity {
         RingService.reconcile(this);
         Scheduler.scheduleAll(this);
         render(true);
+        int p = pendingPerm;
+        pendingPerm = 0;
+        // Android 13+ blokira neka dopuštenja aplikacijama koje nisu instalirane s Google Playa
+        // ("ograničene postavke"); ako se korisnik vratio bez dopuštenja, objasni kako ga otključati.
+        if (p != 0 && Build.VERSION.SDK_INT >= 33 && !(p == 1 ? Perms.overlay(this) : Perms.fullScreen(this))) {
+            restrictedHelp(p == 1);
+        }
+    }
+
+    private void restrictedHelp(boolean optional) {
+        String msg = L.t(R.string.restricted_msg, L.t(R.string.perm_enable));
+        if (optional) msg += "\n\n" + L.t(R.string.restricted_optional);
+        new AlertDialog.Builder(this)
+                .setTitle(L.t(R.string.restricted_title))
+                .setMessage(msg)
+                .setPositiveButton(L.t(R.string.open_app_info), (d, w) -> Perms.openAppSettings(this))
+                .setNegativeButton(L.t(R.string.close), null)
+                .show();
     }
 
     @Override
@@ -491,6 +516,15 @@ public class MainActivity extends Activity {
     // ---------------- postavke ----------------
 
     private void renderSettings() {
+        content.addView(Ui.label(this, L.t(R.string.language)));
+        content.addView(Ui.segmented(this, L.LANG_NAMES, L.langIndex(this), i -> {
+            if (L.LANGS[i].equals(Store.getLang(this))) return;
+            Store.setLang(this, L.LANGS[i]);
+            L.init(this);
+            Notifs.ensureChannels(this); // nazivi kanala obavijesti na novom jeziku
+            content.postDelayed(this::recreate, 280); // neka se indikator stigne pomaknuti
+        }));
+
         content.addView(Ui.label(this, L.t(R.string.perm_required)));
         LinearLayout g1 = group();
         permRow(g1, Perms.notifications(this), L.t(R.string.perm_notif),
@@ -498,7 +532,10 @@ public class MainActivity extends Activity {
         permRow(g1, Perms.exact(this), L.t(R.string.perm_exact),
                 L.t(R.string.perm_exact_d), () -> Perms.fixExact(this));
         permRow(g1, Perms.fullScreen(this), L.t(R.string.perm_full),
-                L.t(R.string.perm_full_d), () -> Perms.fixFullScreen(this));
+                L.t(R.string.perm_full_d), () -> {
+                    pendingPerm = 2;
+                    Perms.fixFullScreen(this);
+                });
         content.addView(g1);
 
         content.addView(Ui.label(this, L.t(R.string.perm_recommended)));
@@ -506,7 +543,10 @@ public class MainActivity extends Activity {
         permRow(g2, Perms.battery(this), L.t(R.string.perm_battery),
                 L.t(R.string.perm_battery_d), () -> Perms.fixBattery(this));
         permRow(g2, Perms.overlay(this), L.t(R.string.perm_overlay),
-                L.t(R.string.perm_overlay_d), () -> Perms.fixOverlay(this));
+                L.t(R.string.perm_overlay_d), () -> {
+                    pendingPerm = 1;
+                    Perms.fixOverlay(this);
+                });
         if (Perms.hasAutostart()) {
             permRow(g2, Store.getFlag(this, "autostartSeen"), L.t(R.string.perm_autostart, Build.MANUFACTURER),
                     L.t(R.string.perm_autostart_d), () -> {

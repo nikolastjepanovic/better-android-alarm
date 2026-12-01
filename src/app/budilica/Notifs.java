@@ -61,6 +61,21 @@ final class Notifs {
                     NotificationManager.IMPORTANCE_DEFAULT);
             nm.createNotificationChannel(ch);
         }
+        relabel(nm, CH_RING, R.string.ch_ring);
+        relabel(nm, CH_REM, R.string.ch_rem);
+        relabel(nm, CH_REM_QUIET, R.string.ch_rem_quiet);
+        relabel(nm, CH_FALLBACK, R.string.ch_fallback);
+        relabel(nm, CH_INFO, R.string.ch_info);
+    }
+
+    /** Nakon promjene jezika: ponovno kreiranje postojećeg kanala mijenja mu samo naziv i opis. */
+    @android.annotation.TargetApi(26)
+    private static void relabel(NotificationManager nm, String id, int name) {
+        NotificationChannel ch = nm.getNotificationChannel(id);
+        if (ch == null || L.t(name).contentEquals(ch.getName())) return;
+        ch.setName(L.t(name));
+        if (CH_RING.equals(id)) ch.setDescription(L.t(R.string.ch_ring_d));
+        nm.createNotificationChannel(ch);
     }
 
     private static PendingIntent openMain(Context c, int tab, int req) {
