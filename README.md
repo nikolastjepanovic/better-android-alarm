@@ -6,13 +6,14 @@
 
 **An Android alarm clock that actually gets you out of bed: solve a quick sum to dismiss it, it always rings at full volume, and it keeps working after the phone restarts.**
 
-Free · Android 5.0 and newer · Phones & tablets · English & Hrvatski · No internet permission
+Free and open source · Android 5.0 and newer · Phones & tablets · English & Hrvatski · No internet permission
 
 [![Latest release](https://img.shields.io/github/v/release/nikolastjepanovic/better-android-alarm?label=download)](https://github.com/nikolastjepanovic/better-android-alarm/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/nikolastjepanovic/better-android-alarm/total)](https://github.com/nikolastjepanovic/better-android-alarm/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-Android%205.0%2B-3DDC84)
 
-**[Download](#download)** · [Features](#features) · [Permissions](#permissions-and-why) · [Building from source](#building-from-source) · [Known limitations](#known-limitations)
+**[Download](#download)** · [Features](#features) · [Permissions](#permissions-and-why) · [Building from source](#building-from-source) · [Known limitations](#known-limitations) · [License](#license)
 
 <img src="docs/screenshots/alarms.png" width="24%" alt="Alarm list" />
 <img src="docs/screenshots/edit.png" width="24%" alt="Editing an alarm" />
@@ -123,3 +124,13 @@ build.ps1           build script
 
 - Nothing can ring while the phone is completely switched off.
 - "Total silence" Do Not Disturb mode and force-stopping the app in system settings block alarms. That's how Android works for every app.
+
+## License
+
+Better Alarm is **free to use** under the [MIT License](LICENSE).
+
+© 2026 [Nikola Stjepanovic](https://github.com/nikolastjepanovic)
+
+<div align="center">
+<sub>Made by <a href="https://github.com/nikolastjepanovic">Nikola Stjepanovic</a></sub>
+</div>
