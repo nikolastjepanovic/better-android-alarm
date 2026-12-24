@@ -298,7 +298,8 @@ public class MainActivity extends Activity {
             return;
         }
         long next = Scheduler.nextEnabledAlarm(this);
-        if (next > 0) content.addView(hero(next), gap(18));
+        if (next > 0) content.addView(hero(next), gap(12));
+        if (next > 0 || Scheduler.pausedUntil(this) > 0) content.addView(skipTodayCard(), gap(18));
         LinearLayout head = Ui.h(this);
         head.setGravity(Gravity.BOTTOM);
         head.addView(Ui.label(this, L.t(R.string.all_alarms)), new LinearLayout.LayoutParams(0, Ui.WRAP, 1f));
@@ -344,6 +345,38 @@ public class MainActivity extends Activity {
         String day = new SimpleDateFormat("EEEE", L.locale()).format(new Date(next));
         card.addView(Ui.text(this, capital(day) + " · " + Ui.inDuration(next - System.currentTimeMillis()),
                 15, Ui.SUB, Ui.MEDIUM));
+        return card;
+    }
+
+    /** "Danas više ne zvoni": isključi sve alarme do ponoći, ili ih ponovno uključi. */
+    private View skipTodayCard() {
+        boolean paused = Scheduler.pausedUntil(this) > 0;
+        LinearLayout card = Ui.card(this);
+        card.addView(Ui.text(this, L.t(paused ? R.string.paused_title : R.string.skip_today), 16, Ui.TEXT, Ui.MEDIUM));
+        TextView d = Ui.text(this, L.t(paused ? R.string.paused_d : R.string.skip_today_d), 13, Ui.SUB);
+        d.setPadding(0, Ui.dp(this, 4), 0, 0);
+        card.addView(d);
+        TextView b = Ui.ghostButton(this, L.t(paused ? R.string.resume_now : R.string.skip_today_button),
+                paused ? Ui.ACCENT : Ui.TEXT);
+        b.setOnClickListener(v -> {
+            if (Scheduler.pausedUntil(this) > 0) {
+                Scheduler.resumeToday(this);
+                toast(L.t(R.string.resumed_toast));
+                render(false);
+                return;
+            }
+            new AlertDialog.Builder(this)
+                    .setTitle(L.t(R.string.skip_today_q))
+                    .setMessage(L.t(R.string.skip_today_d))
+                    .setPositiveButton(L.t(R.string.skip_today_button), (dl, w) -> {
+                        Scheduler.skipToday(this);
+                        toast(L.t(R.string.skipped_toast));
+                        render(false);
+                    })
+                    .setNegativeButton(L.t(R.string.cancel), null)
+                    .show();
+        });
+        card.addView(b, Ui.lp(this, Ui.MATCH, Ui.WRAP, 0, 14, 0, 0));
         return card;
     }
 

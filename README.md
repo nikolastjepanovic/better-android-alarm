@@ -33,6 +33,7 @@ Every alarm I tried had the same problems: it was too quiet when the phone was t
 - **Solve to dismiss.** The alarm keeps ringing until you solve a quick math problem (like `4 + 3`). Choose easy, medium or hard and 1–3 problems. A wrong answer just gives you a new one.
 - **Always loud.** While ringing, the alarm volume goes to max and stays there, even if the phone is on silent or vibrate or someone presses the volume buttons. Your volume is put back afterwards.
 - **One alarm at a time.** If another alarm goes off while one is ringing, it waits and rings after you've dealt with the first one.
+- **No more alarms today.** Already awake? One tap turns off every alarm until midnight. Your alarms and their settings stay exactly as they are and ring again from tomorrow.
 - **Choose how long it rings.** Until you stop it, or 1, 5, 10, 15 or 30 minutes. If nobody stops it in time, it goes quiet, leaves a missed alarm notification and lets the next waiting alarm ring.
 - **Survives power loss.** If the battery dies or the phone restarts, alarms are set again on boot. When the phone is back on, only one alarm rings, even before you unlock it: the one that was ringing, or else the latest one missed within the last hour. Any other missed alarms show up as notifications instead of ringing one after another.
 - **Edit many alarms at once.** Pick one rule (sound, label, quiz on/off, difficulty, number of problems, vibration, repeat days, on/off, shift time or ring length) and apply it to all alarms or only the ones you select. Nothing else changes.

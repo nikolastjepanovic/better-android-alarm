@@ -136,6 +136,43 @@ final class Scheduler {
         return advance(r.time, r.repeat, base, r.anchorDay);
     }
 
+    // ---------------- "danas više ne zvoni" ----------------
+
+    /** Kraj pauze (ponoć) ako su alarmi upravo pauzirani, inače 0. */
+    static long pausedUntil(Context c) {
+        long p = Store.getPauseUntil(c);
+        return p > System.currentTimeMillis() ? p : 0;
+    }
+
+    static long nextMidnight(long now) {
+        Calendar cal = Calendar.getInstance();
+        cal.setTimeInMillis(now);
+        cal.add(Calendar.DAY_OF_MONTH, 1);
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        return cal.getTimeInMillis();
+    }
+
+    /**
+     * Isključuje sve alarme do ponoći. Alarmi i njihova pravila ostaju isti; samo im se
+     * sljedeće zvonjenje pomakne na prvi termin od ponoći nadalje. Alarmi koji su upravo
+     * čekali u redu više ne zvone.
+     */
+    static void skipToday(Context c) {
+        Store.setPauseUntil(c, nextMidnight(System.currentTimeMillis()));
+        while (Store.pollQueue(c) != null) {
+            // ispraznimo red
+        }
+        scheduleAll(c);
+    }
+
+    static void resumeToday(Context c) {
+        Store.setPauseUntil(c, 0);
+        scheduleAll(c);
+    }
+
     /** Postavlja (ili otkazuje) alarm i ažurira a.nextTrigger. Pozivatelj sprema. */
     static void schedule(Context c, Store.Alarm a, long base) {
         cancel(c, "A", a.id);
@@ -143,6 +180,9 @@ final class Scheduler {
             a.nextTrigger = 0;
             return;
         }
+        // dok je pauza, prvi termin traži se od ponoći (-1 ms da i alarm u 00:00 zvoni)
+        long pause = pausedUntil(c);
+        if (pause > 0) base = Math.max(base, pause - 1);
         a.nextTrigger = nextAlarmTime(a, base);
         setClock(c, a.nextTrigger, firePi(c, "A", a.id, PendingIntent.FLAG_UPDATE_CURRENT));
     }
@@ -176,9 +216,10 @@ final class Scheduler {
 
     static synchronized void scheduleAll(Context c) {
         long now = System.currentTimeMillis();
+        boolean paused = pausedUntil(c) > 0;
         List<Store.Alarm> alarms = Store.alarms(c);
         for (Store.Alarm a : alarms) {
-            if (a.enabled && a.nextTrigger > 0 && a.nextTrigger <= now && now - a.nextTrigger < OVERDUE_WINDOW) {
+            if (!paused && a.enabled && a.nextTrigger > 0 && a.nextTrigger <= now && now - a.nextTrigger < OVERDUE_WINDOW) {
                 // Alarm je trebao zvoniti, ali sustav ga još nije isporučio (npr. neprecizni
                 // alarm, pomak sata). Ne prebacuj ga na sutra - neka zazvoni odmah.
                 cancel(c, "A", a.id);

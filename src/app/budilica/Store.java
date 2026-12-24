@@ -260,6 +260,16 @@ final class Store {
         p(c).edit().putInt("savedVol", v).commit();
     }
 
+    /** Do kada su alarmi pauzirani ("danas više ne zvoni"); 0 = nisu. */
+    static synchronized long getPauseUntil(Context c) {
+        return p(c).getLong("pauseUntil", 0);
+    }
+
+    static synchronized void setPauseUntil(Context c, long t) {
+        if (t <= 0) p(c).edit().remove("pauseUntil").commit();
+        else p(c).edit().putLong("pauseUntil", t).commit();
+    }
+
     /** Jezik aplikacije; engleski dok ga korisnik ne promijeni. */
     static synchronized String getLang(Context c) {
         return p(c).getString("lang", "en");

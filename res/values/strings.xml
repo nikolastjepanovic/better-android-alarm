@@ -258,6 +258,16 @@
     <string name="update_failed">Update failed: %1$s</string>
     <string name="update_cancelled">Update cancelled</string>
     <string name="update_signature">Couldn\'t update: the new version is signed with a different key than the installed one.</string>
+    <!-- 1.0.3: danas više ne zvoni -->
+    <string name="skip_today">Awake already?</string>
+    <string name="skip_today_d">Turn off all alarms for the rest of today. Your alarms and their settings stay as they are, and they ring again from midnight. Reminders still work.</string>
+    <string name="skip_today_button">No more alarms today</string>
+    <string name="skip_today_q">Turn off alarms until midnight?</string>
+    <string name="paused_title">Alarms are off for today</string>
+    <string name="paused_d">They turn back on by themselves at midnight. Reminders still work.</string>
+    <string name="resume_now">Turn alarms back on now</string>
+    <string name="skipped_toast">No alarms until midnight</string>
+    <string name="resumed_toast">Alarms are back on</string>
     <plurals name="n_alarms">
         <item quantity="one">%d alarm</item>
         <item quantity="other">%d alarms</item>

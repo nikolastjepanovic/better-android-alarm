@@ -257,6 +257,16 @@
     <string name="update_failed">Ažuriranje nije uspjelo: %1$s</string>
     <string name="update_cancelled">Ažuriranje otkazano</string>
     <string name="update_signature">Ažuriranje nije uspjelo: nova verzija potpisana je drugim ključem od instalirane.</string>
+    <!-- 1.0.3: danas više ne zvoni -->
+    <string name="skip_today">Već si budan?</string>
+    <string name="skip_today_d">Isključi sve alarme do kraja dana. Alarmi i njihove postavke ostaju isti, a od ponoći ponovno zvone. Podsjetnici i dalje rade.</string>
+    <string name="skip_today_button">Danas više ne zvoni</string>
+    <string name="skip_today_q">Isključiti alarme do ponoći?</string>
+    <string name="paused_title">Alarmi su danas isključeni</string>
+    <string name="paused_d">U ponoć se sami ponovno uključe. Podsjetnici i dalje rade.</string>
+    <string name="resume_now">Uključi alarme odmah</string>
+    <string name="skipped_toast">Nema alarma do ponoći</string>
+    <string name="resumed_toast">Alarmi su ponovno uključeni</string>
     <plurals name="n_alarms">
         <item quantity="one">%d alarm</item>
         <item quantity="few">%d alarma</item>

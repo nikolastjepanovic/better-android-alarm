@@ -25,6 +25,12 @@ public class AlarmReceiver extends BroadcastReceiver {
         if ("A".equals(kind)) {
             Store.Alarm a = Store.alarm(c, id);
             if (a == null || !a.enabled) return;
+            if (Scheduler.pausedUntil(c) > 0) {
+                // "danas više ne zvoni": ne zvoni, samo zakaži za prvi termin od ponoći
+                Scheduler.schedule(c, a, now);
+                Store.saveAlarm(c, a);
+                return;
+            }
             if (a.days == 0) {
                 a.enabled = false;
                 a.nextTrigger = 0;
