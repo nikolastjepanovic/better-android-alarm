@@ -576,6 +576,17 @@ public class MainActivity extends Activity {
         test.addView(btn, Ui.lp(this, Ui.MATCH, Ui.WRAP, 0, 16, 0, 0));
         content.addView(test);
 
+        content.addView(Ui.label(this, L.t(R.string.updates)));
+        LinearLayout upd = Ui.card(this);
+        upd.addView(Ui.text(this, L.t(R.string.version_n, Updater.installedVersion(this)), 17, Ui.TEXT, Ui.MEDIUM));
+        TextView ud = Ui.text(this, L.t(R.string.updates_d), 14, Ui.SUB);
+        ud.setPadding(0, Ui.dp(this, 6), 0, 0);
+        upd.addView(ud);
+        TextView ub = Ui.ghostButton(this, L.t(R.string.check_updates), Ui.TEXT);
+        ub.setOnClickListener(v -> checkForUpdates());
+        upd.addView(ub, Ui.lp(this, Ui.MATCH, Ui.WRAP, 0, 16, 0, 0));
+        content.addView(upd);
+
         content.addView(Ui.label(this, L.t(R.string.how_it_works)));
         LinearLayout info = group();
         infoRow(info, L.t(R.string.info_loud), L.t(R.string.info_loud_d));
@@ -584,6 +595,102 @@ public class MainActivity extends Activity {
         infoRow(info, L.t(R.string.info_power), L.t(R.string.info_power_d));
         infoRow(info, L.t(R.string.info_limit), L.t(R.string.info_limit_d));
         content.addView(info);
+    }
+
+    // ---------------- ažuriranje ----------------
+
+    private boolean updateBusy;
+
+    private void checkForUpdates() {
+        if (updateBusy) return;
+        updateBusy = true;
+        toast(L.t(R.string.update_checking));
+        new Thread(() -> {
+            Updater.Release r = null;
+            boolean failed = false;
+            try {
+                r = Updater.fetchLatest();
+            } catch (Exception e) {
+                failed = true;
+            }
+            final Updater.Release rel = r;
+            final boolean err = failed;
+            runOnUiThread(() -> {
+                updateBusy = false;
+                if (isFinishing()) return;
+                if (err) {
+                    info(L.t(R.string.update_check_failed));
+                } else if (!Updater.isNewer(rel, this)) {
+                    toast(L.t(R.string.update_latest, Updater.installedVersion(this)));
+                } else {
+                    offerUpdate(rel);
+                }
+            });
+        }, "update-check").start();
+    }
+
+    private void offerUpdate(Updater.Release r) {
+        String notes = r.notes.length() > 1200 ? r.notes.substring(0, 1200) + "…" : r.notes;
+        String msg = L.t(R.string.update_available_d, Updater.installedVersion(this), r.version);
+        if (!notes.isEmpty()) msg += "\n\n" + notes;
+        new AlertDialog.Builder(this)
+                .setTitle(L.t(R.string.update_available, r.version))
+                .setMessage(msg)
+                .setPositiveButton(L.t(R.string.update_now), (d, w) -> startUpdate(r))
+                .setNegativeButton(L.t(R.string.later), null)
+                .show();
+    }
+
+    private void startUpdate(Updater.Release r) {
+        // instalacija zamjenjuje aplikaciju, pa ne usred zvonjave
+        if (RingService.current != null || Store.getRinging(this) != null) {
+            toast(L.t(R.string.already_ringing));
+            return;
+        }
+        // Android 8+: korisnik mora dopustiti ovoj aplikaciji da instalira ažuriranja
+        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            new AlertDialog.Builder(this)
+                    .setTitle(L.t(R.string.update_allow_title))
+                    .setMessage(L.t(R.string.update_allow_msg))
+                    .setPositiveButton(L.t(R.string.open_settings), (d, w) -> {
+                        try {
+                            startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                    android.net.Uri.parse("package:" + getPackageName())));
+                        } catch (Exception e) {
+                            Perms.openAppSettings(this);
+                        }
+                    })
+                    .setNegativeButton(L.t(R.string.cancel), null)
+                    .show();
+            return;
+        }
+        updateBusy = true;
+        TextView pt = Ui.text(this, L.t(R.string.update_downloading, 0), 15, Ui.TEXT);
+        int p = Ui.dp(this, 24);
+        pt.setPadding(p, p, p, p);
+        AlertDialog dlg = new AlertDialog.Builder(this).setView(pt).setCancelable(false).show();
+        new Thread(() -> {
+            String error = null;
+            try {
+                Updater.downloadAndInstall(getApplicationContext(), r,
+                        pct -> runOnUiThread(() -> pt.setText(L.t(R.string.update_downloading, pct))));
+            } catch (Exception e) {
+                error = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+            }
+            final String err = error;
+            runOnUiThread(() -> {
+                updateBusy = false;
+                try {
+                    dlg.dismiss();
+                } catch (Exception ignored) {
+                }
+                if (err != null && !isFinishing()) info(L.t(R.string.update_failed, err));
+            });
+        }, "update-download").start();
+    }
+
+    private void info(String msg) {
+        new AlertDialog.Builder(this).setMessage(msg).setPositiveButton(L.t(R.string.close), null).show();
     }
 
     private LinearLayout group() {

@@ -20,6 +20,7 @@ final class Store {
 
     static final class Alarm {
         int id = -1, hour = 7, minute = 0, days = 0, difficulty = 0, tasks = 1;
+        int ringMinutes = 0; // koliko dugo zvoni ako ga nitko ne ugasi; 0 = dok se ne ugasi
         String label = "", sound = "zvono", soundUri = null, soundName = null;
         boolean enabled = true, quiz = true, vibrate = true;
         long nextTrigger = 0;
@@ -29,7 +30,7 @@ final class Store {
             o.put("id", id).put("hour", hour).put("minute", minute).put("days", days)
                     .put("difficulty", difficulty).put("tasks", tasks).put("label", label)
                     .put("sound", sound).put("enabled", enabled).put("quiz", quiz)
-                    .put("vibrate", vibrate).put("next", nextTrigger);
+                    .put("vibrate", vibrate).put("next", nextTrigger).put("ringMin", ringMinutes);
             if (soundUri != null) o.put("soundUri", soundUri);
             if (soundName != null) o.put("soundName", soundName);
             return o;
@@ -51,6 +52,7 @@ final class Store {
             a.quiz = o.optBoolean("quiz", true);
             a.vibrate = o.optBoolean("vibrate", true);
             a.nextTrigger = o.optLong("next", 0);
+            a.ringMinutes = Math.max(0, o.optInt("ringMin", 0));
             return a;
         }
     }
@@ -195,9 +197,22 @@ final class Store {
         return p(c).getString("ringing", null);
     }
 
+    /** Mijenja alarm koji zvoni; kad počne zvoniti novi, pamti se trenutak početka (za istek). */
     static synchronized void setRinging(Context c, String key) {
-        if (key == null) p(c).edit().remove("ringing").commit();
-        else p(c).edit().putString("ringing", key).commit();
+        if (key == null) {
+            p(c).edit().remove("ringing").remove("ringStart").commit();
+        } else if (!key.equals(getRinging(c))) {
+            p(c).edit().putString("ringing", key).putLong("ringStart", System.currentTimeMillis()).commit();
+        }
+    }
+
+    /** Kad je trenutni alarm počeo zvoniti (preživi i ponovno paljenje mobitela). */
+    static synchronized long getRingStart(Context c) {
+        return p(c).getLong("ringStart", 0);
+    }
+
+    static synchronized void setRingStart(Context c, long t) {
+        p(c).edit().putLong("ringStart", t).commit();
     }
 
     static synchronized List<String> queue(Context c) {

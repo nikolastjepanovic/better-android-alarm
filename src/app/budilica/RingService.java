@@ -26,6 +26,8 @@ import android.provider.Settings;
  * okinu u međuvremenu čekaju u redu i zazvone tek kad se trenutni ugasi.
  * Glasnoća alarma se diže na maksimum i drži se tamo dok alarm ne završi,
  * pa se vraća na staru vrijednost.
+ * Alarm kojem je zadano trajanje sam se ugasi kad to vrijeme istekne, ostavi
+ * obavijest o propuštenom alarmu i pusti sljedeći iz reda.
  */
 public class RingService extends Service {
     static final String ACTION_RING = "app.budilica.RING";
@@ -51,8 +53,8 @@ public class RingService extends Service {
     private final Runnable enforcer = new Runnable() {
         @Override
         public void run() {
-            enforce();
-            if (current != null) h.postDelayed(this, 1000);
+            // enforce() vraća false kad je alarm istekao; tada je sljedeći (ako postoji) već pokrenut
+            if (enforce() && current != null) h.postDelayed(this, 1000);
         }
     };
 
@@ -193,8 +195,13 @@ public class RingService extends Service {
         }
     }
 
-    private void enforce() {
-        if (current == null) return;
+    /** Drži glasnoću i zvuk; vraća false ako je alarm upravo istekao i ugašen. */
+    private boolean enforce() {
+        if (current == null) return false;
+        if (timedOut()) {
+            expire();
+            return false;
+        }
         try {
             int max = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
             if (am.getStreamVolume(AudioManager.STREAM_ALARM) < max) {
@@ -216,6 +223,34 @@ public class RingService extends Service {
             } catch (Exception ignored) {
             }
         }
+        return true;
+    }
+
+    // ---------------- istek ----------------
+
+    private boolean timedOut() {
+        if (cfg == null || cfg.ringMinutes <= 0) return false;
+        long now = System.currentTimeMillis();
+        long start = Store.getRingStart(this);
+        if (start <= 0 || start > now) { // nema zapisa ili je sat pomaknut unatrag
+            Store.setRingStart(this, now);
+            return false;
+        }
+        return now - start >= cfg.ringMinutes * 60_000L;
+    }
+
+    /** Nitko nije ugasio alarm na vrijeme: utišaj ga, ostavi obavijest i pusti sljedeći iz reda. */
+    private void expire() {
+        String key = current;
+        RingConfig c = cfg;
+        int id = 0;
+        try {
+            id = Integer.parseInt(key.substring(2));
+        } catch (Exception ignored) {
+        }
+        Notifs.missed(this, id, L.t(R.string.alarm_expired, c.title),
+                L.t(R.string.alarm_expired_d, c.subtitle, c.ringMinutes));
+        dismiss(key);
     }
 
     // ---------------- zvuk i vibracija ----------------

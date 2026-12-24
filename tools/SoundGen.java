@@ -29,6 +29,17 @@ public class SoundGen {
         write(out.resolve("marimba.wav"), marimba());
         write(out.resolve("jutro.wav"), morning());
         write(out.resolve("puls.wav"), pulse());
+        // 1.0.2: glasni, prodorni tonovi (2-4 kHz, gdje je uho najosjetljivije)
+        write(out.resolve("sirena.wav"), siren());
+        write(out.resolve("digitalni.wav"), digitalWatch());
+        write(out.resolve("protupozarni.wav"), fireAlarm());
+        write(out.resolve("piezo.wav"), piezo());
+        write(out.resolve("elektricno.wav"), electricBell());
+        write(out.resolve("ubrzani.wav"), rising());
+        write(out.resolve("radar.wav"), radar());
+        write(out.resolve("zvizdaljka.wav"), whistle());
+        write(out.resolve("dvoton.wav"), twoTone());
+        write(out.resolve("zujalica.wav"), buzzer());
         System.out.println("Zvukovi spremljeni u " + out.toAbsolutePath());
     }
 
@@ -167,6 +178,140 @@ public class SoundGen {
                 add(b, start + i, env * (Math.sin(w) + 0.2 * Math.sin(2 * w)));
             }
         }
+        return finish(b);
+    }
+
+    // ---------------- glasni tonovi (1.0.2) ----------------
+    // Namjerno oštri: "kvadratni" val složen od neparnih harmonika, ali ograničen ispod
+    // 16 kHz da ne nastane krčanje (aliasing). Svaki ton ima mekani početak i kraj bez klika.
+
+    /** Kvadratni val ograničenog spektra za fazu ph (radijani) i trenutnu frekvenciju f. */
+    static double square(double ph, double f) {
+        double v = 0;
+        for (int k = 1; k * f < 16000 && k <= 15; k += 2) {
+            // harmonici blizu granice se postupno utišavaju, da kod klizanja visine ne "kucnu"
+            double fade = Math.min(1, (16000 - k * f) / 2500);
+            v += fade * Math.sin(k * ph) / k;
+        }
+        return v;
+    }
+
+    /** Ton stalne visine od t0 u trajanju dur sekundi. */
+    static void beep(double[] b, double t0, double dur, double f, double amp) {
+        int start = (int) (t0 * SR), len = (int) (dur * SR);
+        double w = 2 * Math.PI * f / SR;
+        for (int i = 0; i < len; i++) {
+            double env = attack((double) i / SR, 0.003) * attack((double) (len - i) / SR, 0.004);
+            add(b, start + i, amp * env * square(w * i, f));
+        }
+    }
+
+    /** Ton kojem se visina mijenja po funkciji freq(t), t od 0 do dur. */
+    interface Freq {
+        double at(double t);
+    }
+
+    static void glide(double[] b, double t0, double dur, Freq fq, double amp) {
+        int start = (int) (t0 * SR), len = (int) (dur * SR);
+        double ph = 0;
+        for (int i = 0; i < len; i++) {
+            double t = (double) i / SR;
+            double f = fq.at(t);
+            ph += 2 * Math.PI * f / SR;
+            double env = attack(t, 0.003) * attack((double) (len - i) / SR, 0.004);
+            add(b, start + i, amp * env * square(ph, f));
+        }
+    }
+
+    /** Brza policijska sirena ("yelp"): 1,4 - 3 kHz gore-dolje četiri puta u sekundi. */
+    static double[] siren() {
+        double[] b = buf(1.0);
+        glide(b, 0, 1.0, t -> 2200 - 800 * Math.cos(2 * Math.PI * 4 * t), 1.0);
+        return finish(b);
+    }
+
+    /** Digitalni ručni sat: četiri kratka piska na 4 kHz, pa stanka. */
+    static double[] digitalWatch() {
+        double[] b = buf(1.0);
+        for (int k = 0; k < 4; k++) beep(b, k * 0.11, 0.06, 4000, 1.0);
+        return finish(b);
+    }
+
+    /** Protupožarni alarm (uzorak "tri piska"): 3,1 kHz, 0,5 s ton / 0,5 s tišina, ×3, stanka. */
+    static double[] fireAlarm() {
+        double[] b = buf(4.0);
+        for (int k = 0; k < 3; k++) beep(b, k * 1.0, 0.5, 3100, 1.0);
+        return finish(b);
+    }
+
+    /** Piezo pištalica: duga, ravna 3,4 kHz pištanja. */
+    static double[] piezo() {
+        double[] b = buf(1.2);
+        beep(b, 0, 0.8, 3400, 1.0);
+        return finish(b);
+    }
+
+    /** Električno školsko zvono: brzo izmjenjivanje dva visoka tona (25 puta u sekundi). */
+    static double[] electricBell() {
+        double[] b = buf(1.6);
+        double step = 0.02;
+        for (int k = 0; k * step < 1.2; k++) beep(b, k * step, step, k % 2 == 0 ? 2600 : 3200, 1.0);
+        return finish(b);
+    }
+
+    /** Pisci koji postaju sve brži i viši, kao alarm koji se "ljuti". */
+    static double[] rising() {
+        double[] b = buf(2.4);
+        double t = 0;
+        double gap = 0.22, f = 2000;
+        while (t < 2.1) {
+            beep(b, t, Math.min(0.08, gap * 0.6), f, 1.0);
+            t += gap;
+            gap = Math.max(0.07, gap * 0.86);
+            f = Math.min(3800, f * 1.06);
+        }
+        return finish(b);
+    }
+
+    /** Radar: kratki pisci koji kližu naviše, 2 → 3,6 kHz. */
+    static double[] radar() {
+        double[] b = buf(1.2);
+        for (int k = 0; k < 3; k++) glide(b, k * 0.2, 0.12, t -> 2000 + 1600 * t / 0.12, 1.0);
+        return finish(b);
+    }
+
+    /** Sudačka zviždaljka: 3 kHz s brzim treperenjem (kuglica u zviždaljci). */
+    static double[] whistle() {
+        double[] b = buf(1.5);
+        int len = (int) (1.1 * SR);
+        double ph = 0;
+        for (int i = 0; i < len; i++) {
+            double t = (double) i / SR;
+            double f = 3000 + 180 * Math.sin(2 * Math.PI * 32 * t);
+            ph += 2 * Math.PI * f / SR;
+            double trem = 0.75 + 0.25 * Math.sin(2 * Math.PI * 32 * t);
+            double env = attack(t, 0.01) * attack((double) (len - i) / SR, 0.02);
+            // zviždaljka je skoro čisti ton; malo drugog harmonika za oštrinu
+            add(b, i, env * trem * (Math.sin(ph) + 0.3 * Math.sin(2 * ph)));
+        }
+        return finish(b);
+    }
+
+    /** Dvotonska sirena: 2 kHz i 2,7 kHz izmjenično po četvrt sekunde. */
+    static double[] twoTone() {
+        double[] b = buf(1.0);
+        beep(b, 0, 0.25, 2000, 1.0);
+        beep(b, 0.25, 0.25, 2700, 1.0);
+        beep(b, 0.5, 0.25, 2000, 1.0);
+        beep(b, 0.75, 0.25, 2700, 1.0);
+        return finish(b);
+    }
+
+    /** Zujalica: hrapavi 2,4 kHz ton koji se pali i gasi 12 puta u sekundi. */
+    static double[] buzzer() {
+        double[] b = buf(1.0);
+        double step = 1.0 / 12;
+        for (int k = 0; k < 12; k++) beep(b, k * step, step * 0.6, 2400, 1.0);
         return finish(b);
     }
 

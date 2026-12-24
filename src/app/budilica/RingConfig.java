@@ -7,6 +7,26 @@ final class RingConfig {
     String title = L.t(R.string.alarm), subtitle = "", sound = "zvono", uri = null;
     boolean vibrate = true, quiz = true, reminder = false;
     int difficulty = 0, tasks = 1;
+    /** Nakon koliko minuta se alarm sam ugasi ako ga nitko ne ugasi; 0 = nikad. */
+    int ringMinutes = 0;
+
+    /** Ponuđena trajanja zvonjenja u minutama; 0 = dok ga ne ugasiš. */
+    static final int[] DURATIONS = {0, 1, 5, 10, 15, 30};
+
+    static String[] durationLabels() {
+        String[] out = new String[DURATIONS.length];
+        for (int i = 0; i < DURATIONS.length; i++) out[i] = DURATIONS[i] == 0 ? "\u221E" : String.valueOf(DURATIONS[i]);
+        return out;
+    }
+
+    static int durationIndex(int minutes) {
+        for (int i = 0; i < DURATIONS.length; i++) if (DURATIONS[i] == minutes) return i;
+        return 0;
+    }
+
+    static String durationHint(int minutes) {
+        return minutes <= 0 ? L.t(R.string.ring_for_ever_d) : L.t(R.string.ring_for_d, minutes);
+    }
 
     static RingConfig fallback() {
         return new RingConfig();
@@ -33,6 +53,7 @@ final class RingConfig {
                 r.quiz = a.quiz;
                 r.difficulty = a.difficulty;
                 r.tasks = Math.max(1, a.tasks);
+                r.ringMinutes = Math.max(0, a.ringMinutes);
                 return r;
             }
             case 'R': {

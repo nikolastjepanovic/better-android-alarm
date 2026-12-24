@@ -31,11 +31,11 @@ public class BulkEditActivity extends Activity {
     private static final int[] RULES = {
             R.string.rule_sound, R.string.rule_label, R.string.rule_quiz, R.string.rule_difficulty,
             R.string.rule_tasks, R.string.rule_vibration, R.string.rule_repeat, R.string.rule_enabled,
-            R.string.rule_shift};
+            R.string.rule_shift, R.string.rule_ring_for};
     private static final int[] RULE_DESC = {
             R.string.rule_sound_d, R.string.rule_label_d, R.string.rule_quiz_d, R.string.rule_difficulty_d,
             R.string.rule_tasks_d, R.string.rule_vibration_d, R.string.rule_repeat_d, R.string.rule_enabled_d,
-            R.string.rule_shift_d};
+            R.string.rule_shift_d, R.string.rule_ring_for_d};
     private static final int[] SHIFTS = {-30, -15, -5, 5, 15, 30};
 
     private int rule = 0;
@@ -47,7 +47,7 @@ public class BulkEditActivity extends Activity {
     private SoundPicker picker;
     private EditText labelEt;
     private boolean quiz = true, vibrate = true, enable = true;
-    private int difficulty = 0, tasks = 1, days = 31, shiftIdx = 3;
+    private int difficulty = 0, tasks = 1, days = 31, shiftIdx = 3, ringMinutes = 0;
     private final TextView[] dayViews = new TextView[7];
 
     private List<Store.Alarm> alarms;
@@ -200,6 +200,16 @@ public class BulkEditActivity extends Activity {
                 TextView n = Ui.text(this, L.t(R.string.minutes), 13, Ui.MUTED);
                 n.setPadding(Ui.dp(this, 6), Ui.dp(this, 6), 0, 0);
                 valueBox.addView(n);
+                break;
+            }
+            case 9: {
+                TextView hint = Ui.text(this, RingConfig.durationHint(ringMinutes), 13, Ui.MUTED);
+                valueBox.addView(Ui.segmented(this, RingConfig.durationLabels(), RingConfig.durationIndex(ringMinutes), i -> {
+                    ringMinutes = RingConfig.DURATIONS[i];
+                    hint.setText(RingConfig.durationHint(ringMinutes));
+                }));
+                hint.setPadding(Ui.dp(this, 6), Ui.dp(this, 6), 0, 0);
+                valueBox.addView(hint);
                 break;
             }
         }
@@ -382,6 +392,9 @@ public class BulkEditActivity extends Activity {
                     if (dayShift != 0 && a.days != 0) a.days = rotateDays(a.days, dayShift);
                     break;
                 }
+                case 9:
+                    a.ringMinutes = ringMinutes;
+                    break;
             }
             // vrijeme ili dani su se možda promijenili -> ponovno zakaži
             Scheduler.schedule(this, a);

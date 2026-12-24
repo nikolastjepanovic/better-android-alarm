@@ -6,7 +6,7 @@
 
 **An Android alarm clock that actually gets you out of bed: solve a quick sum to dismiss it, it always rings at full volume, and it keeps working after the phone restarts.**
 
-Free and open source · Android 5.0 and newer · Phones & tablets · English & Hrvatski · No internet permission
+Free and open source · Android 5.0 and newer · Phones & tablets · English & Hrvatski · Online only when you check for updates
 
 [![Latest release](https://img.shields.io/github/v/release/nikolastjepanovic/better-android-alarm?label=download)](https://github.com/nikolastjepanovic/better-android-alarm/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/nikolastjepanovic/better-android-alarm/total)](https://github.com/nikolastjepanovic/better-android-alarm/releases)
@@ -33,12 +33,14 @@ Every alarm I tried had the same problems: it was too quiet when the phone was t
 - **Solve to dismiss.** The alarm keeps ringing until you solve a quick math problem (like `4 + 3`). Choose easy, medium or hard and 1–3 problems. A wrong answer just gives you a new one.
 - **Always loud.** While ringing, the alarm volume goes to max and stays there, even if the phone is on silent or vibrate or someone presses the volume buttons. Your volume is put back afterwards.
 - **One alarm at a time.** If another alarm goes off while one is ringing, it waits and rings after you've dealt with the first one.
-- **Survives power loss.** If the battery dies or the phone restarts, alarms are set again on boot. An alarm that was ringing, or was missed within the last hour, rings as soon as the phone is back on, even before you unlock it.
-- **Edit many alarms at once.** Pick one rule (sound, label, quiz on/off, difficulty, number of problems, vibration, repeat days, on/off or shift time) and apply it to all alarms or only the ones you select. Nothing else changes.
+- **Choose how long it rings.** Until you stop it, or 1, 5, 10, 15 or 30 minutes. If nobody stops it in time, it goes quiet, leaves a missed alarm notification and lets the next waiting alarm ring.
+- **Survives power loss.** If the battery dies or the phone restarts, alarms are set again on boot. When the phone is back on, only one alarm rings, even before you unlock it: the one that was ringing, or else the latest one missed within the last hour. Any other missed alarms show up as notifications instead of ringing one after another.
+- **Edit many alarms at once.** Pick one rule (sound, label, quiz on/off, difficulty, number of problems, vibration, repeat days, on/off, shift time or ring length) and apply it to all alarms or only the ones you select. Nothing else changes.
 - **Reminders.** One-off, daily, weekly or monthly. They come in as normal notifications or, if you want, ring loudly like an alarm.
-- **Six built-in sounds** made for waking up: loud and clear, not a siren. You can also use any alarm sound on your phone.
+- **16 built-in sounds.** Six clear, gentler ones, plus ten loud, piercing ones for heavy sleepers (siren, fire alarm, digital watch, referee whistle and more). You can also use any alarm sound on your phone.
 - **English and Croatian.** English by default. Switch to Hrvatski under **Settings → Language** in the app.
-- **No internet permission.** The app can't send anything anywhere. No ads, no tracking, no accounts.
+- **Updates from inside the app.** **Settings → Check for updates** looks for a newer release here on GitHub, downloads it and opens Android's install screen. Your alarms stay.
+- **Private.** The app goes online only when you tap **Check for updates**, and then only talks to GitHub. No ads, no tracking, no accounts.
 
 ## Download
 
@@ -60,7 +62,7 @@ Get the latest version from **[Releases](https://github.com/nikolastjepanovic/be
 3. Open the app and go to **Settings**. Turn on everything marked in red.
 4. Tap **Test in 10 seconds** and lock your phone to see what it looks like.
 
-**Updating:** install the new APK over the old one. Your alarms and reminders stay. **To remove it:** uninstall it like any other app. Nothing is left behind.
+**Updating:** from version 1.0.2, open **Settings → Check for updates** in the app. The first time, Android asks you to allow Better Alarm to install apps. You can also install a new APK over the old one by hand. Your alarms and reminders stay either way. **To remove it:** uninstall it like any other app. Nothing is left behind.
 
 ### Verify your download
 
@@ -82,6 +84,8 @@ On Linux or macOS: `sha256sum BetterAlarm-1.0.0.apk`
 | Ignore battery optimizations (optional) | Stops aggressive battery savers from killing alarms |
 | Display over other apps (optional) | Pops the quiz up even while you're using the phone |
 | Run at startup | Re-schedules alarms after a reboot |
+| Internet | Only for **Check for updates**: asks GitHub for the latest release and downloads it |
+| Install apps | Lets the app hand a downloaded update to Android's installer. Android always asks you first |
 
 On Xiaomi, Huawei, Oppo, Vivo and similar phones, also enable **Autostart** for the app. There's a shortcut in Settings.
 
@@ -110,6 +114,14 @@ Then on Windows:
 ```
 
 The script generates the alarm sounds (`tools/SoundGen.java`), compiles resources and code, and writes a signed `Budilica.apk`. On the first run it creates a local signing key, `budilica.keystore`. Keep that file safe, because updates have to be signed with the same key.
+
+### Publishing a release
+
+The in-app updater reads the latest GitHub release. For it to find a new version:
+
+1. Raise `android:versionCode` and `android:versionName` in `AndroidManifest.xml`.
+2. Build with `.\build.ps1`. The APK must be signed with the same `budilica.keystore` as before, or Android refuses the update.
+3. Create a release with the tag `v<versionName>` (for example `v1.0.2`) and attach the APK (any file name ending in `.apk`).
 
 ## Project layout
 

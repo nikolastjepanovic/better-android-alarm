@@ -21,7 +21,7 @@ public class AlarmEditActivity extends Activity {
     }
     private Store.Alarm a;
     private boolean isNew;
-    private TextView untilTv, exampleTv;
+    private TextView untilTv, exampleTv, ringForTv;
     private final TextView[] dayViews = new TextView[7];
     private EditText labelEt;
     private SoundPicker picker;
@@ -126,6 +126,15 @@ public class AlarmEditActivity extends Activity {
                 Math.max(0, Math.min(2, a.tasks - 1)), i -> a.tasks = i + 1));
         quizOptions.setVisibility(a.quiz ? View.VISIBLE : View.GONE);
         col.addView(quizOptions, Ui.lp(this, Ui.MATCH, Ui.WRAP, 0, 0, 0, 10));
+
+        // koliko dugo zvoni ako ga nitko ne ugasi
+        col.addView(Ui.label(this, L.t(R.string.ring_for)));
+        col.addView(Ui.segmented(this, RingConfig.durationLabels(), RingConfig.durationIndex(a.ringMinutes), i -> {
+            a.ringMinutes = RingConfig.DURATIONS[i];
+            ringForTv.setText(RingConfig.durationHint(a.ringMinutes));
+        }));
+        ringForTv = Ui.text(this, RingConfig.durationHint(a.ringMinutes), 13, Ui.SUB);
+        col.addView(ringForTv, Ui.lp(this, Ui.WRAP, Ui.WRAP, 6, 8, 0, 14));
 
         col.addView(Ui.switchRow(this, L.t(R.string.vibration), null, a.vibrate, (t, on) -> a.vibrate = on),
                 Ui.lp(Ui.MATCH, Ui.WRAP));
